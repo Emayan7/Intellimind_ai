@@ -23,6 +23,13 @@ def train_model(file, target, task):
     # 3. X = input columns, y = column to predict
     X = df.drop(columns=[target])
     y = df[target]
+
+    # remove text columns that are almost unique (titles, links)
+    for column in X.select_dtypes(exclude="number").columns:
+        if X[column].nunique() > 0.5 * len(X):
+            X = X.drop(columns=[column])
+    if X.shape[1] == 0:
+        raise ValueError("No usable feature columns found")
     features = X.columns.tolist()
 
     # 4. find text columns, fill their empty cells with the most common value
@@ -68,6 +75,10 @@ def train_model(file, target, task):
     # 11. first 8 rows, to show on screen
     preview = json.loads(df.head(8).to_json(orient="records"))
 
+    # 12. test rows together with the model's guess
+    result_table = df.loc[X_test.index[:20]].copy()
+    result_table["predicted"] = predictions[:20]
+    results = json.loads(result_table.to_json(orient="records"))
+
     return {"rows": len(df), "features": features, "target": target, "task": task,
-            "metrics": metrics, "preview": preview,
-            "predictions": predictions[:20].tolist()}
+            "metrics": metrics, "preview": preview, "results": results}
