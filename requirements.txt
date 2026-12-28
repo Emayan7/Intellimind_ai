@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic[email]
+python-multipart
+pandas
+scikit-learn
+openai
+python-dotenv
+
+streamlit
+requests
